@@ -1,6 +1,6 @@
 [package]
 name = "sashite-sanki-client"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 rust-version = "1.96"
 license = "Apache-2.0"
@@ -42,10 +42,12 @@ reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"
 
 # The oracle of NOTATION only (SEI Rules Document — Sanki): the Ply content ↔
 # canonical PMN converters of its `pmn` module. Legality stays the module's.
-sashite-sanki-engine = "0.12"
+# 0.13 is the engine of `sashite.sanki.kernel/2`: the notation is that
+# kernel's, and serves the modules that report it (`notation::serves`).
+sashite-sanki-engine = "0.13"
 
 # `testing` only.
-sashite-sanki-kernel-wasm = { version = "0.1", optional = true }
+sashite-sanki-kernel-wasm = { version = "0.2", optional = true }
 tokio-tungstenite = { version = "0.26", optional = true }
 # The notification stream of a proven query (`query`); `testing` too. In the
 # dependency tree already, via nostr-sdk.

@@ -3,19 +3,38 @@
 //!
 //! A Sanki Ply's `content` is the kernel's `[source, destination, actor]`
 //! triple; an SEI engine reads and writes the canonical PMN that *SEI Rules
-//! Document — Sanki* (`sashite.sanki.kernel/1`) fixes. The two are converted
+//! Document — Sanki* (`sashite.sanki.kernel/2`) fixes. The two are converted
 //! here with `sashite_sanki_engine::pmn`, **the oracle of notation only**: the
 //! positions along a chain come from the module's `apply`, and the module
 //! stays the oracle of legality. A conversion fails on a content or a PMN
 //! that names no legal move of the position — a symptom of a chain and a
 //! notation disagreeing, which the caller treats as a defect, never as a
 //! session fact.
+//!
+//! **One kernel.** The notation is a kernel's: the letters of its pieces,
+//! the moves it writes with `~`, the suffixes its captures owe. These
+//! converters are those of [`KERNEL`], the kernel the native rules crate
+//! implements, and serve a session only when its module reports that kernel
+//! ([`serves`]) — a session under a module of another kernel has no notation
+//! here, and a caller that speaks SEI for it has no engine to speak to.
 
 use sashite_sanki_engine::domain::half_move::{Move, MoveError};
 use sashite_sanki_engine::pmn::{self, PmnError};
 use sashite_sanki_engine::position::feen::FeenError;
 use sashite_sanki_engine::prelude::{IllegalReason, Position};
 use std::fmt;
+
+/// The kernel whose notation these converters write and read — the rules
+/// identifier an SEI engine is asked for (`sashite.sanki.kernel/2`): the
+/// native rules crate's own statement.
+pub const KERNEL: &str = sashite_sanki_engine::rules::KERNEL_ID;
+
+/// Whether these converters serve the sessions of the module `describe`
+/// came from: it reports the kernel whose notation they are.
+#[must_use]
+pub fn serves(describe: &crate::module::Describe) -> bool {
+    describe.kernel == KERNEL
+}
 
 /// Why a conversion could not be made.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -127,8 +146,58 @@ mod tests {
         "-rnbqk^bn-r/+p+p+p+p+p+p+p+p/8/8/8/8/+P+P+P+P+P+P+P+P/-RNBQK^BN-R / W/w";
 
     /// The initial position of an ōgi-vs-ōgi session (`describe.positions`
-    /// `"ogi/ogi"` of the reference module).
-    const OGI_OGI: &str = "-rnbik^bn-r/+f+f+f+f+f+f+f+f/8/8/8/8/+F+F+F+F+F+F+F+F/-RNBIK^BN-R / J/j";
+    /// `"ogi/ogi"` of the reference module of `kernel/2`).
+    const OGI_OGI: &str = "lnsgk^snl/1r4b1/ffffffff/8/8/FFFFFFFF/1B4R1/LNSGK^SNL / J/j";
+
+    #[test]
+    fn the_notation_is_that_of_one_kernel() {
+        use crate::module::{self, native::Native};
+        assert_eq!(KERNEL, "sashite.sanki.kernel/2");
+        // The reference module of the `testing` feature reports that kernel…
+        let mut described = module::describe(&mut Native).unwrap();
+        assert!(serves(&described));
+        // …and the position the tests below start from is its own.
+        let initial = |pairing: &str| described.positions.get(pairing).cloned();
+        assert_eq!(initial("ogi/ogi").as_deref(), Some(OGI_OGI));
+        assert_eq!(initial("chess/chess").as_deref(), Some(CHESS_CHESS));
+        // A module of another kernel has no notation here.
+        described.kernel = "sashite.sanki.kernel/1".to_owned();
+        assert!(!serves(&described));
+    }
+
+    #[test]
+    fn the_notation_of_kernel_2_is_written_and_read() {
+        // (position, content, canonical PMN): an ōgi promotion names its
+        // piece and writes it under `+`; the Prisoner is dropped under its
+        // derivation marker, and named in xiongqi's vocabulary; a xiongqi
+        // Soldier's promotion names its target.
+        for (feen, content, pmn) in [
+            (
+                "4k^3/8/8/2F5/8/8/8/4K^3 / J/j",
+                r#"["c5","c6","tokin"]"#,
+                "c5-c6=+F",
+            ),
+            (
+                "4k^3/8/8/2F5/8/8/8/4K^3 / J/j",
+                r#"["c5","c6",null]"#,
+                "c5-c6",
+            ),
+            (
+                "4k^3/8/8/8/8/8/8/4K^3 F'/ J/c",
+                r#"[null,"e4","prisoner"]"#,
+                "F'*e4",
+            ),
+            (
+                "4k^3/2+S5/8/8/8/8/8/4K^3 / C/w",
+                r#"["c7","c8","horse"]"#,
+                "c7-c8=H",
+            ),
+        ] {
+            let p = position(feen).unwrap();
+            assert_eq!(to_pmn(&p, content).unwrap(), pmn, "{feen} {content}");
+            assert_eq!(to_content(&p, pmn).unwrap(), content, "{feen} {pmn}");
+        }
+    }
 
     #[test]
     fn content_and_pmn_round_trip() {

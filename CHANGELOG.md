@@ -4,6 +4,50 @@ All notable changes to this project are documented in this file. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] — 2026-12-14
+
+The client of **`sashite.sanki.kernel/2`**. The client computes no rule and
+reads none of an army: every answer is the session's module's, whatever
+kernel it implements. What changes is the one thing the native rules crate
+is here for — the notation, which is a kernel's — and the reference module
+the `testing` feature answers with.
+
+### Changed
+
+- **The notation is that of `kernel/2`** — `sashite-sanki-engine` `^0.13`
+  (was `^0.12`). `notation` writes and reads the canonical PMN of *SEI Rules
+  Document — Sanki* as revised for that kernel: an ōgi promotion named and
+  written under `+` (`c5-c6=+F`), the Prisoner dropped under its derivation
+  marker and named in xiongqi's vocabulary (`F'*e4`), a xiongqi Soldier's
+  promotion (`c7-c8=H`). **Breaking**: the engine's types are part of
+  `notation`'s API, and the PMN of a session under a module of `kernel/1`
+  is no longer written here — a bot that serves such sessions keeps 0.2.
+- **`testing`**: `sashite-sanki-kernel-wasm` `^0.2` (was `^0.1`) —
+  `module::native::Native` answers as the reference module of `kernel/2`
+  does, its nine initial positions included.
+- `Cargo.lock`: 23 packages. The two rules crates and the module's (engine
+  0.13.0, session 0.16.0, the ABI crate 0.2.0 — one engine in the tree where
+  there were two), and those `cargo deny check`, which this repository's CI
+  runs, refused: `rustls` 0.23.49, `rustls-webpki` 0.103.17, `webpki-roots`
+  1.0.12, `tokio` 1.54.2, `url` 2.5.9, `negentropy` 0.5.3, `serde_json`
+  1.0.157 (RustSec advisories), and `nostr` 0.45.11, `nostr-sdk` 0.45.7,
+  `wasmi` 2.0.6, `serde` 1.0.230, `pin-project-lite`, `yoke-derive`
+  (yanked versions).
+- README: the usage snippet asks for `"0.3"` (it had read `"0.1"` since
+  0.2).
+
+### Added
+
+- **`module::Describe::kernel`** — the kernel the module says it was built
+  to: documentary for the ABI, and the rules identifier of the Sashité Engine
+  Interface for the sessions under it.
+- **`notation::KERNEL`** and **`notation::serves`** — the kernel whose
+  notation the converters are (the native rules crate's own statement,
+  `sashite.sanki.kernel/2`), and whether they serve the sessions of a
+  described module. A caller checks it before it converts, or speaks SEI,
+  for a session: the module is the rule whatever its kernel, the notation
+  is one kernel's.
+
 ## [0.2.0] — 2026-09-28
 
 The verbs of the pool and of the profile abroad (ADR-0047 §Plan step 1),

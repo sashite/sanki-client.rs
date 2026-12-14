@@ -288,6 +288,12 @@ pub struct Describe {
     pub abi: String,
     /// The game identifier a Rule System event naming this module carries.
     pub game: String,
+    /// The kernel specification the module says it was built to —
+    /// documentary for the ABI, and the rules identifier of the Sashité
+    /// Engine Interface for the sessions under this module (*SEI Rules
+    /// Document — Sanki* §Identification): what the notation is chosen by
+    /// ([`crate::notation::serves`]).
+    pub kernel: String,
     /// The largest `step` a Ply can enter a chain with.
     pub max_step: u32,
     /// The initial position of every ordered pairing, keyed `"<first>/<second>"`.
@@ -585,6 +591,7 @@ mod tests {
         let d = describe(&mut Native).unwrap();
         assert_eq!(d.abi, ABI);
         assert_eq!(d.game, "sanki");
+        assert_eq!(d.kernel, "sashite.sanki.kernel/2");
         assert_eq!(d.max_step, 300);
         assert!(d.positions.contains_key("chess/chess"));
         assert!(d.positions.contains_key("ogi/xiongqi"));

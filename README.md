@@ -37,16 +37,19 @@ the decision conform to the suite's NIPs and to the session's rule system.
 chain, the clocks, a verdict — is asked of the session's module, never
 recomputed here (ADR-0034). The native rules crate serves one purpose: writing
 and reading the canonical PMN of *SEI Rules Document — Sanki*, in positions
-the module produced.
+the module produced. That notation is a kernel's: since 0.3 it is that of
+`sashite.sanki.kernel/2` (`notation::KERNEL`), and serves the sessions whose
+module reports that kernel (`notation::serves`); 0.2 writes the notation of
+`kernel/1`.
 
 ## Use
 
 ```toml
 [dependencies]
-sashite-sanki-client = "0.1"
+sashite-sanki-client = "0.3"
 
 [dev-dependencies]
-sashite-sanki-client = { version = "0.1", features = ["testing"] }
+sashite-sanki-client = { version = "0.3", features = ["testing"] }
 ```
 
 ```rust
